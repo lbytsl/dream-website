@@ -13,16 +13,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,15 +26,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      # 外部统计读取失败时沿用上次成功部署的快照，缓存中不包含任何凭据。
+      # 外部统计读取失败时沿用上次成功构建并上传的快照，缓存中不包含任何凭据。
       - name: Restore skill statistics
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: static/data/skill-stats.json
           key: skill-stats-${{ github.run_id }}-${{ github.run_attempt }}
@@ -51,19 +46,33 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./build
 
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
       - name: Save skill statistics
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: static/data/skill-stats.json
           key: skill-stats-${{ github.run_id }}-${{ github.run_attempt }}
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      # 为 GitHub 的产物索引留出传播时间，避免上传成功后部署立即查不到产物。
+      - name: Wait for Pages artifact indexing
+        run: sleep 60
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
