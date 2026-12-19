@@ -105,7 +105,9 @@ function parseBlogPosts(blogDir) {
     const fm = parseFrontmatter(content);
     if (!fm.title || !fm.date || fm.draft === "true") continue;
 
-    // 查找博客目录内的第一张图片作为封面，复制到 static 目录
+    // 查找博客目录内的第一张图片作为封面，复制到 static 目录。
+    // 文章未配图时回退到通用封面，避免首页出现没有 src 的空白 <img>。
+    const DEFAULT_COVER = "/img/blog-covers/default-cover.png";
     let cover = "";
     const files = fs.readdirSync(dirPath);
     const coversDir = path.join(root, "static", "img", "blog-covers");
@@ -120,6 +122,10 @@ function parseBlogPosts(blogDir) {
         cover = `/img/blog-covers/${coverName}`;
         break;
       }
+    }
+    if (!cover) {
+      console.warn(`[build-stats] 文章未配封面，使用默认封面：${fm.title}`);
+      cover = DEFAULT_COVER;
     }
 
     posts.push({

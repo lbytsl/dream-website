@@ -1,5 +1,17 @@
 [
   {
+    "title": "一文搞懂 Agent 知识库：RAG、GraphRAG、LLM-Wiki、PageIndex 与 Ontology",
+    "date": "2026-12-07",
+    "slug": "knowledge-base/12-agent-knowledge-base-guide",
+    "tags": [
+      "knowledge-base",
+      "rag",
+      "ai-engineering"
+    ],
+    "description": "用一次采购调查讲清五种知识库能力如何分工，并从真实错题出发设计选型和验收。",
+    "cover": "/img/blog-covers/KnowledgeBase-12-agent-knowledge-base-guide-cover.png"
+  },
+  {
     "title": "上下文预算与评测：边界划在哪（下篇）",
     "date": "2026-11-10T10:00:00+08:00",
     "slug": "dream-agents-part2",
@@ -20,17 +32,5 @@
     ],
     "description": "一个能动手的 Agent 值不值得放权，不看答得多顺，而看它出错时能不能解释自己。任务身份、权限下沉、检索证据、未知结果、审批状态、流完整性。",
     "cover": "/img/blog-covers/DreamAgents-part1-cover.png"
-  },
-  {
-    "title": "文档 RAG：从向量召回到混合检索",
-    "date": "2026-11-10",
-    "slug": "knowledge-base/01-document-rag",
-    "tags": [
-      "knowledge-base",
-      "rag",
-      "ai-engineering"
-    ],
-    "description": "Chunk、Embedding、BM25、RRF、Reranker 与联合训练：从文档入库到有依据回答的完整流程。",
-    "cover": ""
   }
 ]
