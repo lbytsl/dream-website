@@ -1,5 +1,6 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import Link from "@docusaurus/Link";
+import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import stats from "../../data/stats.json";
@@ -11,8 +12,6 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(useGSAP);
 }
 
-const signals = ["PROMPT ENGINEERING", "RAG", "AGENT", "MCP", "EVALUATION", "MULTIMODAL", "AI WORKFLOW", "OPEN SOURCE"];
-
 const tracks = [
   { label: "PROMPT", x: "-34%", y: "-24%" },
   { label: "SKILLS", x: "36%", y: "-8%" },
@@ -21,27 +20,11 @@ const tracks = [
 ];
 
 const paths = [
-  {
-    title: "让 Prompt 成为工程资产",
-    copy: "从结构化表达，到测试、审计与版本迭代。不是收藏提示词，而是建立可复用的方法。",
-    href: "/docs/prompt/intro",
-    action: "进入 Prompt 库",
-  },
-  {
-    title: "把能力装进你的工作流",
-    copy: "覆盖开发、设计与内容生产的 Skills，将成熟实践变成随时可调用的执行能力。",
-    href: "/docs/skills/intro",
-    action: "探索 Skills",
-  },
-  {
-    title: "从原理走到真实交付",
-    copy: "拆解 RAG、Agent 与 MCP 的工程现场，记录决策、边界和真正有用的实现细节。",
-    href: "/blog",
-    action: "阅读技术文章",
-  },
+  { title: "读技术文章", copy: "沿着 Codex、RAG 知识库等系列，从工程决策读到具体实现。", href: "/blog", action: "浏览文章" },
+  { title: "找 Prompt 模板", copy: "按绘图与文本场景查找可复制、可修改的提示词。", href: "/docs/prompt/intro", action: "进入 Prompt 库" },
+  { title: "找实用 Skill", copy: "发现适合设计、开发与测试的 Skills，跟着说明完成安装。", href: "/docs/skills/intro", action: "探索 Skills" },
 ];
 
-// 项目介绍与仓库功能保持一致；右侧流程图仅作能力示意。
 const featuredProjects = [
   {
     id: "sql-to-er",
@@ -72,9 +55,57 @@ const featuredProjects = [
   },
 ];
 
+const previewExamples: Record<string, { input: string; result: string; caption: string }> = {
+  "sql-to-er": {
+    input: "CREATE TABLE users (id INT PRIMARY KEY);\nCREATE TABLE orders (\n  id INT PRIMARY KEY,\n  user_id INT REFERENCES users(id)\n);",
+    result: "识别用户、订单及一对多关系，可在画布中调整。",
+    caption: "陈氏 ER 图 · 关系示意",
+  },
+  promptops: {
+    input: "任务：根据给定文档回答问题。\n示例要求：信息不足时明确说明，并引用所用段落。",
+    result: "检查输出要求，比较修改版本，再运行回归用例。",
+    caption: "PromptOps · 质量流程示意",
+  },
+  "jev-chat-analyzer": {
+    input: "A：嗯，白天被点名了，心里堵。\nB：先睡，明天我陪你去吃那家粥铺。",
+    result: "界面展示情绪、意图和可选回复建议，支持导出。",
+    caption: "Jev Chat Analyzer · 测试语料的实际界面",
+  },
+};
+
+function ProjectPreview({ id, children }: { id: string; children: React.ReactNode }) {
+  const [view, setView] = useState<"input" | "result">("result");
+  const example = previewExamples[id];
+
+  return (
+    <figure className={styles.projectVisual}>
+      <div className={styles.previewSwitch} role="group" aria-label={`${id} 案例视图`}>
+        <button type="button" aria-pressed={view === "input"} aria-controls={`${id}-preview`} onClick={() => setView("input")}>示例输入</button>
+        <button type="button" aria-pressed={view === "result"} aria-controls={`${id}-preview`} onClick={() => setView("result")}>结果示意</button>
+      </div>
+      <div id={`${id}-preview`} className={styles.previewBody}>
+        <div key={view} className={styles.previewContent}>
+          {view === "input" ? <pre>{example.input}</pre> : <>
+            <div aria-hidden="true">{children}</div>
+            <p>{example.result}</p>
+            {id === "jev-chat-analyzer" && (
+              <a className={styles.caseImageLink} href="/img/projects/jev-analysis.webp" target="_blank" rel="noopener noreferrer">查看 Jev 界面大图</a>
+            )}
+          </>}
+        </div>
+      </div>
+      <figcaption className={styles.previewCaption}>{example.caption}</figcaption>
+    </figure>
+  );
+}
+
 export default function AnimatedHome(): React.ReactNode {
   const root = useRef<HTMLDivElement>(null);
   const latest = recentPosts[0];
+  const brokenLinks = useBrokenLinks();
+  for (const id of ["knowledge-paths", "featured-projects", ...featuredProjects.map((project) => project.id)]) {
+    brokenLinks.collectAnchor(id);
+  }
 
   // 首屏默认可见，只保留一次轻量位移动效，减少等待与持续动画开销。
   useGSAP(() => {
@@ -89,60 +120,47 @@ export default function AnimatedHome(): React.ReactNode {
 
   return (
     <div ref={root} className={studio.page}>
-      <section className={styles.hero} aria-labelledby="home-title">
-        <div className={styles.orbitScene} aria-hidden="true">
-          <div className={styles.outerRing} />
-          <div className={styles.innerRing} />
-          <div className={styles.core}>D</div>
-          {tracks.map((track) => (
-            <span
-              key={track.label}
-              className={styles.orbitTag}
-              style={{ "--x": track.x, "--y": track.y } as React.CSSProperties}
-            >
-              {track.label}
-            </span>
-          ))}
-        </div>
-
-        <div className={styles.heroContent}>
-          <h1 id="home-title" className={styles.heroTitle}>
-            <span className={styles.lineMask}><span>把复杂知识</span></span>
-            <span className={styles.lineMask}><span className={styles.accent}>变成行动。</span></span>
-          </h1>
-          <p className={styles.heroCopy} data-hero-copy>
-            一份持续生长的 AI 开发者知识系统。<br />
-            从 Prompt、Skills 到 Agent 工程，读懂，然后真正做出来。
-          </p>
-          <div className={styles.heroActions} data-hero-actions>
-            <a className={styles.primaryButton} href="#featured-projects">
-              查看开源项目 <span aria-hidden="true">↓</span>
-            </a>
-            <Link className={styles.textButton} to="/cooperation" data-umami-event="homepage-cooperation">
-              合作咨询 <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </div>
-
-      </section>
-
       <main>
-        <section className={styles.manifesto}>
-          <div className={styles.manifestoInner}>
-            <h2>信息很多。<br />真正稀缺的是<span>路径。</span></h2>
-            <p>这里不追逐每一个热点。我们筛选值得理解的变化，把零散知识组织成可以学习、复用和交付的清晰路径。</p>
+        <section className={styles.hero} aria-labelledby="home-title">
+          <div className={styles.orbitScene} aria-hidden="true">
+            <div className={styles.outerRing} />
+            <div className={styles.innerRing} />
+            <div className={styles.core}>D</div>
+            {tracks.map((track) => (
+              <span
+                key={track.label}
+                className={styles.orbitTag}
+                style={{ "--x": track.x, "--y": track.y } as React.CSSProperties}
+              >
+                {track.label}
+              </span>
+            ))}
           </div>
+
+          <div className={styles.heroContent}>
+            <h1 id="home-title" className={styles.heroTitle}>
+              <span className={styles.lineMask}><span>把复杂知识</span></span>
+              <span className={styles.lineMask}><span className={styles.accent}>变成行动。</span></span>
+            </h1>
+            <p className={styles.heroCopy} data-hero-copy>
+              从技术教程到 Prompt 模板和实用 Skills，找到适合当下任务的知识和工具。
+            </p>
+            <div className={styles.heroActions} data-hero-actions>
+              <Link className={styles.primaryButton} to="#knowledge-paths">
+                探索知识库 <span aria-hidden="true">↓</span>
+              </Link>
+              <Link className={styles.textButton} to="#featured-projects">
+                查看开源项目 <span aria-hidden="true">↓</span>
+              </Link>
+            </div>
+          </div>
+
         </section>
 
-        <section className={styles.signalRail} aria-label="AI 技术方向">
-          <div className={styles.signalTrack}>
-            {signals.map((signal) => <span key={signal}>{signal}</span>)}
-          </div>
-        </section>
-
-        <section className={styles.paths} aria-labelledby="paths-title">
+        <section id="knowledge-paths" className={styles.paths} aria-labelledby="paths-title" tabIndex={-1}>
           <div className={styles.sectionHead}>
             <h2 id="paths-title">选择你的下一步</h2>
+            <p>学习一种方法、复用一个模板，或给工作流装上新工具。</p>
           </div>
           <div className={styles.pathGrid}>
             {paths.map((path) => (
@@ -157,7 +175,7 @@ export default function AnimatedHome(): React.ReactNode {
           </div>
         </section>
 
-        <section id="featured-projects" className={styles.projects} aria-labelledby="projects-title">
+        <section id="featured-projects" className={styles.projects} aria-labelledby="projects-title" tabIndex={-1}>
           <div className={styles.projectsIntro}>
             <div>
               <h2 id="projects-title">为真实场景，<br />做实用工具。</h2>
@@ -167,13 +185,11 @@ export default function AnimatedHome(): React.ReactNode {
 
           <div className={styles.projectStack}>
             {featuredProjects.map((project) => (
-              <a
+              <article
                 key={project.id}
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                id={project.id}
+                data-project={project.id}
                 className={styles.projectCard}
-                data-umami-event={project.event}
               >
                 <div className={styles.projectBody}>
                   <div className={styles.projectInfo}>
@@ -183,12 +199,12 @@ export default function AnimatedHome(): React.ReactNode {
                     <div className={styles.projectTags}>
                       {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
                     </div>
-                    <span className={styles.projectAction}>
+                    <a className={styles.projectAction} href={project.href} target="_blank" rel="noopener noreferrer" data-umami-event={project.event}>
                       查看 GitHub 仓库
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg>
-                    </span>
+                    </a>
                   </div>
-                  <div className={styles.projectVisual} aria-hidden="true">
+                  <ProjectPreview id={project.id}>
                     {project.id === "sql-to-er" ? (
                       <div className={styles.schemaPreview}>
                         {/* 陈氏记法：实体为矩形、关系为菱形、属性为椭圆，主键加下划线。 */}
@@ -227,19 +243,11 @@ export default function AnimatedHome(): React.ReactNode {
                         <div><span>03</span><b>RELEASE</b><i>测试发布</i></div>
                       </div>
                     ) : (
-                      <div className={styles.chatPreview}>
-                        <div className={styles.chatInput}>聊天记录</div>
-                        <div className={styles.chatBranches}>
-                          <div><b>Jev</b><span>意图 · 情绪</span></div>
-                          <div><b>LLM</b><span>潜台词 · 回复建议</span></div>
-                        </div>
-                        <div className={styles.chatOutput}>会话存档 · Markdown 导出</div>
-                      </div>
+                      <img className={styles.caseImage} src="/img/projects/jev-analysis.webp" alt="" width="386" height="537" loading="lazy" />
                     )}
-                    <span className={styles.previewCaption}>{project.id === "sql-to-er" ? "陈氏 ER 图 · 关系示意" : project.id === "jev-chat-analyzer" ? "分类 + 可选生成 · 流程示意" : "功能流程示意"}</span>
-                  </div>
+                  </ProjectPreview>
                 </div>
-              </a>
+              </article>
             ))}
           </div>
           <div className={styles.projectCta}>

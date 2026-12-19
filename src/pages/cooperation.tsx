@@ -1,15 +1,18 @@
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import Layout from "@theme/Layout";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import useCopyFeedback from "../components/useCopyFeedback";
 import styles from "./cooperation.module.css";
 import studio from "../css/studio.module.css";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(useGSAP);
 }
+
+const wechatId = "jyg031119";
 
 const services = [
   ["01", "RAG 知识库开发", "从数据清洗、检索策略到评测与上线，构建真正回答得准的企业知识系统。"],
@@ -21,7 +24,9 @@ const services = [
 
 export default function CooperationPage(): React.ReactNode {
   const root = useRef<HTMLDivElement>(null);
-  const [copied, setCopied] = useState(false);
+  const { status, copy: copyWechat } = useCopyFeedback(wechatId);
+  const copied = status === "copied";
+  const copyLabel = copied ? "已复制微信号 ✓" : status === "pending" ? "正在复制…" : "复制微信号";
 
   // 联系方式与服务内容默认可见，首屏只做轻量位移。
   useGSAP(() => {
@@ -34,30 +39,13 @@ export default function CooperationPage(): React.ReactNode {
     return () => mm.revert();
   }, { scope: root });
 
-  const copyWechat = async () => {
-    try {
-      await navigator.clipboard.writeText("jyg031119");
-    } catch {
-      const input = document.createElement("textarea");
-      input.value = "jyg031119";
-      input.style.position = "fixed";
-      input.style.opacity = "0";
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand("copy");
-      input.remove();
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2400);
-  };
-
   return (
     <Layout title="合作咨询" description="RAG、AI Agent、Prompt 工程与全栈 AI 产品开发合作。">
       <Head>
         <meta property="og:title" content="合作咨询｜Dream AI 全栈开发" />
         <meta property="og:description" content="把 AI 能力变成可交付产品：RAG、Agent、Prompt 评测与全栈开发。" />
       </Head>
-      <div ref={root} className={studio.page}>
+      <div ref={root} className={`${studio.page} ${styles.page}`}>
         <section className={styles.hero}>
           <div>
             <h1 data-coop-title>
@@ -65,19 +53,23 @@ export default function CooperationPage(): React.ReactNode {
               <span>变成<span className={styles.accent}>可交付产品。</span></span>
             </h1>
             <p className={styles.lead} data-coop-copy>我负责从需求拆解、技术方案到产品上线的完整链路。适合已有明确业务问题，希望快速验证并真正投入使用的团队。</p>
-            <button aria-live="polite" type="button" className={styles.heroButton} onClick={copyWechat} data-coop-action data-umami-event="cooperation-hero-copy">
-              {copied ? "已复制微信号" : "复制微信，开始沟通"} <span aria-hidden="true">{copied ? "✓" : "→"}</span>
+            <button type="button" className={styles.heroButton} onClick={copyWechat} data-coop-action data-umami-event="cooperation-hero-copy">
+              {copyLabel}
             </button>
+            <div className={styles.copyStatus} role="status" data-state={status}>
+              {status === "copied" && "微信号已复制，可前往微信粘贴。"}
+              {status === "failed" && <>自动复制失败，请手动选择微信号 <strong>{wechatId}</strong> 复制。</>}
+            </div>
           </div>
 
           <aside className={styles.signal} data-coop-signal aria-label="微信联系方式">
             <h2 className={styles.signalTop}>微信联系</h2>
-            <div className={styles.qrFrame}>
-              <img src="/img/contact/wechat-qr.png" alt="Dream 的微信二维码，微信号 jyg031119" width="400" height="400" />
-            </div>
             <div className={styles.wechatRow}>
-              <div><span>WECHAT ID</span><strong>jyg031119</strong></div>
-              <button type="button" onClick={copyWechat} data-umami-event="cooperation-wechat-copy" aria-live="polite">{copied ? "已复制 ✓" : "一键复制"}</button>
+              <label>微信号<input value={wechatId} readOnly onFocus={(event) => event.currentTarget.select()} /></label>
+              <button type="button" onClick={copyWechat} data-umami-event="cooperation-wechat-copy">{copyLabel}</button>
+            </div>
+            <div className={styles.qrFrame}>
+              <img src="/img/contact/wechat-qr.png" alt="扫描二维码添加 Dream 微信" width="400" height="400" />
             </div>
             <p>添加时请简单备注「合作方向 + 你的称呼」，我会更快理解需求。</p>
           </aside>
@@ -106,8 +98,14 @@ export default function CooperationPage(): React.ReactNode {
         </section>
 
         <section className={styles.finalCta} data-coop-reveal>
-          <h2>把你的想法<br />发给我看看。</h2>
-          <button type="button" onClick={copyWechat} data-umami-event="cooperation-final-copy">{copied ? "微信号已复制 ✓" : "复制微信号 jyg031119"}</button>
+          <h2>联系前，准备三件事</h2>
+          <ul>
+            <li><strong>遇到了什么问题</strong><span>例如客服需要从多份资料里反复核对同一个答案。</span></li>
+            <li><strong>手头有什么材料</strong><span>例如现有文档、产品截图或一组可用的脱敏样例。</span></li>
+            <li><strong>希望先交付什么</strong><span>例如让一个小团队先试用能引用来源的问答原型。</span></li>
+          </ul>
+          <button type="button" onClick={copyWechat} data-umami-event="cooperation-final-copy">{copyLabel}</button>
+          {status === "failed" && <p>自动复制失败，请手动复制 <strong>{wechatId}</strong>。</p>}
           <Link to="/privacy">查看访问统计与隐私说明</Link>
         </section>
       </div>

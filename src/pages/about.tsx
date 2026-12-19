@@ -1,3 +1,4 @@
+import Link from "@docusaurus/Link";
 import React, { useEffect, useRef, useState } from "react";
 import Layout from "@theme/Layout";
 import Translate from "@docusaurus/Translate";
@@ -89,6 +90,7 @@ const skillIcons: Record<string, React.ReactNode> = {
 const openSourceProjects = [
   {
     name: "jev-chat-analyzer",
+    caseHref: "/#jev-chat-analyzer",
     repo: "lbytsl/jev-chat-analyzer",
     description:
       "聊天记录分析工具，使用 Jev 识别对话中的意图与情绪，并可选调用大模型生成潜台词和回复建议。支持关系场景切换、流式分析、历史会话、追加记录与 Markdown 导出，采用 Vue 3 + FastAPI 架构。",
@@ -97,6 +99,7 @@ const openSourceProjects = [
   },
   {
     name: "sql_to_ER",
+    caseHref: "/#sql-to-er",
     repo: "lbytsl/sql_to_ER",
     description:
       "一个轻量级的 ER 图生成工具，支持直接粘贴 SQL DDL 语句自动解析为实体关系图。提供可视化画布编辑，支持批量表导入、字段编辑、连线关系调整，并可导出 PNG / SVG / PDF 等多种格式。适用于数据库设计评审、架构文档编写与团队协作。",
@@ -105,6 +108,7 @@ const openSourceProjects = [
   },
   {
     name: "skills-promptops",
+    caseHref: "/#promptops",
     repo: "lbytsl/skills-promptops",
     description:
       "开源 Prompt 质量工程标准 Skill，将 Prompt 从一次性文案升级为可审计、可测试、可比较、可发布的工程资产。提供质量审计（五维评估）、安全优化（逐项变更记录）、版本比较（回归检测）、测试发布（四类用例 + 门禁）以及结构化 Prompt 设计七大能力。纯 Markdown 无专有依赖，支持 Claude Code / Codex / Trae / WorkBuddy 等主流 AI Agent 平台。",
@@ -247,14 +251,11 @@ export default function About(): React.ReactNode {
             <h2 className={styles.sectionTitle} data-about-section-title>开源项目</h2>
             <div className={styles.projectGrid} data-about-section-content data-about-project-grid>
               {openSourceProjects.map((proj) => (
-                <a
+                <Link
                   key={proj.name}
-                  href={proj.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  to={proj.caseHref}
                   className={styles.projectCard}
                   data-about-project
-
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={styles.projectIcon}>
                     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
@@ -265,9 +266,9 @@ export default function About(): React.ReactNode {
                       <StarDisplay repo={proj.repo} />
                     </div>
                     <p className={styles.projectDesc}>{proj.description}</p>
-                    <span className={styles.projectLang}>{proj.language}</span>
+                    <span className={styles.projectLang}>{proj.language} · 查看案例 →</span>
                   </div>
-                </a>
+                </Link>
               ))}
             </div>
           </section>

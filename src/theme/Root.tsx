@@ -19,8 +19,8 @@ function BaiduSpaTracker(): null {
       isInitialPage.current = false;
       return;
     }
-    window._hmt.push(["_trackPageview", `${location.pathname}${location.search}${location.hash}`]);
-  }, [location.pathname, location.search, location.hash]);
+    window._hmt.push(["_trackPageview", location.pathname]);
+  }, [location.pathname]);
 
   return null;
 }

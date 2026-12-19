@@ -17,24 +17,12 @@ export default function SiteMotion({ children }: { children: React.ReactNode }):
   const location = useLocation();
 
   useGSAP(
-    (context) => {
+    () => {
       const scope = root.current;
       if (!scope) return;
 
       const mm = gsap.matchMedia();
-      const manualCleanups: Array<() => void> = [];
-      const article = scope.querySelector<HTMLElement>("article");
-      const navbar = scope.querySelector<HTMLElement>(".navbar");
-
-      if (navbar) {
-        const navY = gsap.quickTo(navbar, "yPercent", { duration: 0.42, ease: "power3.out" });
-        ScrollTrigger.create({
-          start: 80,
-          end: "max",
-          onUpdate: (self) => navY(self.direction > 0 && self.scroll() > 140 ? -112 : 0),
-        });
-      }
-
+      const article = scope.querySelector<HTMLElement>(".blog-post-page article:has(.markdown), article:has(.theme-doc-markdown)");
       if (article && progress.current) {
         gsap.set(progress.current, { scaleX: 0, autoAlpha: 1 });
         const setProgress = gsap.quickSetter(progress.current, "scaleX");
@@ -45,38 +33,6 @@ export default function SiteMotion({ children }: { children: React.ReactNode }):
           onUpdate: (self) => setProgress(self.progress),
         });
 
-        const sections = gsap.utils.toArray<HTMLElement>(
-          article.querySelectorAll(
-            ".theme-doc-markdown > h2, .theme-doc-markdown > h3, .theme-doc-markdown > blockquote, .theme-doc-markdown > .theme-code-block, .theme-doc-markdown > [class*='codeBlockContainer'], .markdown > h2, .markdown > h3, .markdown > blockquote, .markdown > .theme-code-block, .markdown > [class*='codeBlockContainer']",
-          ),
-        ).slice(0, 48);
-
-        sections.forEach((section, index) => {
-          gsap.from(section, {
-            opacity: 0,
-            y: index % 3 === 0 ? 28 : 20,
-            duration: 0.72,
-            ease: "power3.out",
-            scrollTrigger: { trigger: section, start: "top 88%", once: true },
-          });
-        });
-
-        const codeBlocks = gsap.utils.toArray<HTMLElement>(
-          article.querySelectorAll(".theme-code-block, [class*='codeBlockContainer']"),
-        );
-        codeBlocks.forEach((block) => {
-          gsap.set(block, { transformPerspective: 900, transformOrigin: "center center" });
-          const yTo = gsap.quickTo(block, "y", { duration: 0.32, ease: "power2.out" });
-          const scaleTo = gsap.quickTo(block, "scale", { duration: 0.32, ease: "power2.out" });
-          const enter = () => { yTo(-4); scaleTo(1.006); };
-          const leave = () => { yTo(0); scaleTo(1); };
-          block.addEventListener("pointerenter", enter);
-          block.addEventListener("pointerleave", leave);
-          manualCleanups.push(() => {
-            block.removeEventListener("pointerenter", enter);
-            block.removeEventListener("pointerleave", leave);
-          });
-        });
       } else {
         gsap.set(progress.current, { autoAlpha: 0 });
       }
@@ -133,7 +89,6 @@ export default function SiteMotion({ children }: { children: React.ReactNode }):
       const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
       return () => {
         cancelAnimationFrame(refreshFrame);
-        manualCleanups.forEach((cleanup) => cleanup());
         mm.revert();
       };
     },
